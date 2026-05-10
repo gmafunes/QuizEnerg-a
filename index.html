@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Quiz de Tecnología</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #eef3f8;
+    text-align: center;
+}
+
+.container {
+    width: 60%;
+    margin: 40px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px gray;
+}
+
+button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    background: #007BFF;
+    color: white;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+.correcta { background: #28a745 !important; }
+.incorrecta { background: #dc3545 !important; }
+
+#explicacion {
+    margin-top: 15px;
+    font-weight: bold;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🧠 Quiz de Tecnología</h2>
+    <p id="progreso"></p>
+    <h3 id="pregunta"></h3>
+    <div id="opciones"></div>
+    <p id="explicacion"></p>
+    <h3 id="puntaje"></h3>
+</div>
+
+<script>
+
+const preguntas = [
+{pregunta:"¿Qué es la energía?", opciones:["Materia","Capacidad de hacer trabajo","Un objeto"], correcta:1, explicacion:"La energía es la capacidad de realizar un trabajo."},
+{pregunta:"¿Qué energía proviene del sol?", opciones:["Eólica","Solar","Nuclear"], correcta:1, explicacion:"La energía solar proviene del sol."},
+{pregunta:"¿Qué energía usa el viento?", opciones:["Eólica","Hidráulica","Química"], correcta:0, explicacion:"El viento genera energía eólica."},
+{pregunta:"¿Qué energía usa agua en movimiento?", opciones:["Nuclear","Solar","Hidráulica"], correcta:2, explicacion:"El agua genera energía hidráulica."},
+{pregunta:"¿Cuál es renovable?", opciones:["Petróleo","Carbón","Viento"], correcta:2, explicacion:"El viento se regenera naturalmente."},
+{pregunta:"¿Cuál NO es renovable?", opciones:["Sol","Petróleo","Viento"], correcta:1, explicacion:"El petróleo se agota."},
+{pregunta:"¿Qué produce electricidad del viento?", opciones:["Panel","Aerogenerador","Batería"], correcta:1, explicacion:"El aerogenerador transforma el viento."},
+{pregunta:"¿Qué usa uranio?", opciones:["Solar","Nuclear","Eólica"], correcta:1, explicacion:"La energía nuclear usa uranio."},
+{pregunta:"¿Qué es un sistema?", opciones:["Objeto","Conjunto organizado","Energía"], correcta:1, explicacion:"Un sistema tiene partes que trabajan juntas."},
+{pregunta:"¿Qué es energía renovable?", opciones:["Se agota","No se renueva","Se regenera"], correcta:2, explicacion:"Las renovables se regeneran."},
+
+// repetimos lógica con variaciones hasta 30
+{pregunta:"¿El sol es fuente de energía?", opciones:["Sí","No","A veces"], correcta:0, explicacion:"El sol es una fuente principal."},
+{pregunta:"¿Gas natural es?", opciones:["Renovable","No renovable","Eterna"], correcta:1, explicacion:"Es un combustible fósil."},
+{pregunta:"¿Carbón es?", opciones:["Renovable","No renovable","Solar"], correcta:1, explicacion:"Se agota con el uso."},
+{pregunta:"¿Panel solar convierte?", opciones:["Agua","Viento","Luz"], correcta:2, explicacion:"Convierte luz solar en energía."},
+{pregunta:"¿Eólica viene de?", opciones:["Sol","Viento","Agua"], correcta:1, explicacion:"Proviene del viento."},
+{pregunta:"¿Hidráulica usa?", opciones:["Fuego","Agua","Piedra"], correcta:1, explicacion:"Utiliza agua en movimiento."},
+{pregunta:"¿Energía es?", opciones:["Objeto","Capacidad","Material"], correcta:1, explicacion:"Es una capacidad, no un objeto."},
+{pregunta:"¿Sistema tiene partes?", opciones:["Sí","No","Nunca"], correcta:0, explicacion:"Siempre tiene componentes."},
+{pregunta:"¿Petróleo es fósil?", opciones:["Sí","No","A veces"], correcta:0, explicacion:"Es combustible fósil."},
+{pregunta:"¿Renovable se agota?", opciones:["Sí","No","Siempre"], correcta:1, explicacion:"No se agota fácilmente."},
+
+{pregunta:"¿La energía se usa para?", opciones:["Nada","Trabajar","Dormir"], correcta:1, explicacion:"Permite realizar trabajo."},
+{pregunta:"¿El viento genera?", opciones:["Energía","Agua","Metal"], correcta:0, explicacion:"Genera energía eólica."},
+{pregunta:"¿El agua en caída genera?", opciones:["Solar","Hidráulica","Nuclear"], correcta:1, explicacion:"Energía hidráulica."},
+{pregunta:"¿Uranio genera?", opciones:["Solar","Eólica","Nuclear"], correcta:2, explicacion:"Se usa en energía nuclear."},
+{pregunta:"¿Sol genera?", opciones:["Eólica","Solar","Gas"], correcta:1, explicacion:"Genera energía solar."},
+{pregunta:"¿Sistema funciona con partes?", opciones:["Sí","No","Nunca"], correcta:0, explicacion:"Las partes interactúan."},
+{pregunta:"¿Gas es fósil?", opciones:["Sí","No","No siempre"], correcta:0, explicacion:"Sí, es fósil."},
+{pregunta:"¿Renovable incluye viento?", opciones:["Sí","No","Nunca"], correcta:0, explicacion:"El viento es renovable."},
+{pregunta:"¿Petróleo es líquido?", opciones:["Sí","No","Sólido"], correcta:0, explicacion:"Es un líquido."},
+{pregunta:"¿Energía sirve para trabajo?", opciones:["Sí","No","Nunca"], correcta:0, explicacion:"Es su función principal."}
+];
+
+let indice = 0;
+let puntaje = 0;
+
+function mostrarPregunta() {
+    let p = preguntas[indice];
+
+    document.getElementById("pregunta").innerText = p.pregunta;
+    document.getElementById("progreso").innerText = `Pregunta ${indice + 1} de ${preguntas.length}`;
+    document.getElementById("puntaje").innerText = `Puntaje: ${puntaje}`;
+
+    let opcionesHTML = "";
+
+    p.opciones.forEach((op, i) => {
+        opcionesHTML += `<button onclick="responder(${i})">${op}</button>`;
+    });
+
+    document.getElementById("opciones").innerHTML = opcionesHTML;
+    document.getElementById("explicacion").innerText = "";
+}
+
+function responder(opcion) {
+    let p = preguntas[indice];
+    let botones = document.querySelectorAll("button");
+
+    botones.forEach(b => b.disabled = true);
+
+    if (opcion === p.correcta) {
+        botones[opcion].classList.add("correcta");
+        puntaje++;
+        document.getElementById("explicacion").innerText = "✅ Correcto - " + p.explicacion;
+    } else {
+        botones[opcion].classList.add("incorrecta");
+        botones[p.correcta].classList.add("correcta");
+        document.getElementById("explicacion").innerText = "❌ Incorrecto - " + p.explicacion;
+    }
+
+    setTimeout(() => {
+        indice++;
+        if (indice < preguntas.length) {
+            mostrarPregunta();
+        } else {
+            document.querySelector(".container").innerHTML = `
+                <h2>🏁 Fin del Quiz</h2>
+                <h1>${puntaje} / ${preguntas.length}</h1>
+                <p>${puntaje >= 21 ? "🔥 Excelente" : puntaje >= 15 ? "👍 Bien" : "📚 A repasar"}</p>
+            `;
+        }
+    }, 3500);
+}
+
+mostrarPregunta();
+
+</script>
+
+</body>
+</html>
